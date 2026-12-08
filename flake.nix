@@ -5,11 +5,6 @@
 	description = "Configuration for multiple of @hiibolt's systems.";
 
 	inputs = {
-		etc-nixos = {
-			url = "/etc/nixos";
-			flake = false;
-		};
-
 		nixpkgs.url = "github:nixos/nixpkgs/nixos-25.11";
 		unstable-nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 		nixos-wsl.url = "github:nix-community/nixos-wsl";
