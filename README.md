@@ -56,10 +56,22 @@ is the reference; the short version:
    `RecoveryOSContainer` can make the Mac unbootable without a DFU restore from another computer.
 5. Mount root on `/mnt` and the Asahi-made ESP on `/mnt/boot`
    (`/dev/disk/by-partuuid/$(cat /proc/device-tree/chosen/asahi,efi-system-partition)`).
-6. `nixos-generate-config --root /mnt`, clone this repo to `/mnt/etc/nixos`, and copy the generated
-   `hardware-configuration.nix` over `nuclearbombslick/hardware-configuration.nix` (the committed one is a placeholder).
-7. `nixos-install --root /mnt --flake /mnt/etc/nixos#nuclearbombslick`. There's no binary cache for the
-   Asahi kernel, so expect it to be compiled here.
+6. **Stage 1, plain install:** follow the guide as written. Run `nixos-generate-config --root /mnt`, add
+   `./apple-silicon-support` + `hardware.asahi.enable = true`, systemd-boot, NetworkManager with
+   `wifi.backend = "iwd"`, `git`, a `hiibolt` user and
+   `nix.settings.experimental-features = [ "nix-command" "flakes" ];`, then run `nixos-install`. That reuses the USB stick's prebuilt kernel.
+   Installing this flake directly from the USB would compile the Asahi kernel in the live system's RAM,
+   which the guide warns usually fails.
+7. **Stage 2, switch to this flake** from the installed system:
+   ```bash
+   sudo mv /etc/nixos /etc/nixos.stage1
+   sudo git clone -b nuclearbombslick https://github.com/hiibolt/nixos.git /etc/nixos
+   sudo cp /etc/nixos.stage1/hardware-configuration.nix /etc/nixos/nuclearbombslick/
+   sudo nixos-rebuild boot --flake /etc/nixos#nuclearbombslick
+   ```
+   Also set `system.stateVersion` in `nuclearbombslick/configuration.nix` to the value Stage 1's
+   generated `configuration.nix` used. There's no binary cache for the Asahi kernel, so the rebuild
+   compiles it (plug in; expect a while). Reboot; if anything's wrong, pick the Stage 1 generation in the boot menu.
 
 `nix flake update` moves `apple-silicon` along with everything else, and each new Asahi kernel is compiled locally;
 use `nix flake update <input>` to update other inputs without it.
