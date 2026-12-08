@@ -18,6 +18,13 @@
 
 		kdiff.url = "github:hiibolt/kdiff";
 
+		# Asahi Linux support for `nuclearbombslick` (kernel, m1n1, U-Boot,
+		# firmware loading, audio). Its own nixpkgs (nixos-unstable) is used
+		# as-is (no `follows`), since that's the combination upstream builds
+		# and tests. There's no binary cache for its kernel, so updating this
+		# input means a local kernel build on the Mac.
+		apple-silicon.url = "github:nix-community/nixos-apple-silicon";
+
        	nix-index-database = {
  			url = "github:nix-community/nix-index-database";
       		inputs.nixpkgs.follows = "nixpkgs";
@@ -31,6 +38,7 @@
 		nix-index-database,
 		claude-code-nix,
 		rust-overlay,
+		apple-silicon,
 		...
 	}:
 	let
@@ -103,6 +111,31 @@
 				nix-index-database.nixosModules.nix-index
 
 				./nuclearbombwarhead/configuration.nix
+			];
+		};
+
+		# MacBook Air M2 (aarch64) on Asahi Linux via nixos-apple-silicon. Built
+		# from that flake's pinned nixpkgs (nixos-unstable), not this flake's
+		# `nixpkgs` (25.11): the Apple Silicon module relies on packages
+		# (asahi-audio, speakersafetyd, m1n1, avd-fw, ...) at unstable versions.
+		nixosConfigurations.nuclearbombslick = apple-silicon.inputs.nixpkgs.lib.nixosSystem {
+			system = "aarch64-linux";
+			specialArgs = {
+				inherit inputs;
+				inherit claude-code-nix;
+				# `unstable-pkgs` is provided by the host config (_module.args)
+				enable_vscode = true;
+				keyboard = {
+					autodetect = true;
+				};
+			};
+			modules = [
+				# Asahi kernel, boot chain, firmware and sound (adds its own overlay)
+				apple-silicon.nixosModules.default
+
+				nix-index-database.nixosModules.nix-index
+
+				./nuclearbombslick/configuration.nix
 			];
 		};
 	};

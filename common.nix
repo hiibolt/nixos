@@ -12,11 +12,20 @@
     let
         primary_users = [ "hiibolt" ];
 
+        # Some packages and tweaks only exist (or only make sense) on x86_64
+        isx86 = pkgs.stdenv.hostPlatform.isx86_64;
+
         # Kanata keyboard remapping
-        hasKeyboard = keyboard.device != "";
+        #
+        # Either pin a device (`keyboard.device = "by-path/..."`), or set
+        # `keyboard.autodetect = true` to let kanata grab every keyboard
+        # (used on Apple Silicon, where the internal keyboard's path isn't
+        # known until first boot).
+        keyboardDevice = keyboard.device or "";
+        hasKeyboard = keyboardDevice != "" || (keyboard.autodetect or false);
         kanataConfig = ''
             (defcfg
-            linux-dev /dev/input/${keyboard.device}
+            ${lib.optionalString (keyboardDevice != "") "linux-dev /dev/input/${keyboardDevice}"}
             )
 
             (defsrc
@@ -93,8 +102,9 @@
         };
 
         # Disable NVME Write Cache, additional NVME utils
+        #  (x86 only - Apple Silicon's NVMe controller is not a standard one)
         services.udev.extraRules =
-            ''
+            lib.optionalString isx86 ''
             ACTION=="add", KERNEL=="nvme*", RUN+="${pkgs.nvme-cli}/bin/nvme set-feature -f 6 -V 0 %N"
             ''
             + lib.optionalString hasKeyboard ''
@@ -185,9 +195,6 @@
             unzip
             libsecret
             libglvnd
-            winbox4
-            wineWow64Packages.stable
-            winetricks
 
             # Dev Environment
             claude-code-nix.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
@@ -210,7 +217,6 @@
             unstable-pkgs.rust-analyzer
 
             # Games / Media
-            unstable-pkgs.osu-lazer-bin
             (unstable-pkgs.prismlauncher.override {
                 jdks = with pkgs; [
                 temurin-bin-21
@@ -218,11 +224,19 @@
                 zulu8
                 ];
             })
+            ] ++ lib.optionals isx86 [
+            # x86_64-only (prebuilt binaries / Windows emulation)
+            winbox4
+            wineWow64Packages.stable
+            winetricks
+            unstable-pkgs.osu-lazer-bin
+            ] ++ lib.optionals (!isx86) [
+            # Source-built osu! (osu-lazer-bin is x86_64-only)
+            unstable-pkgs.osu-lazer
             ] ++ lib.optionals enable_vscode [
             # Web & Office
             librewolf
             libreoffice
-            zoom-us
             (pkgs.wrapOBS {
                 plugins = with pkgs.obs-studio-plugins; [
                 obs-backgroundremoval
@@ -236,9 +250,10 @@
 
             # Vesktop
             unstable-pkgs.vesktop
+            ] ++ lib.optionals (enable_vscode && isx86) [
+            # x86_64-only (no aarch64-linux builds upstream)
+            zoom-us
             unstable-pkgs.discord
-
-            # Music
             spotify
             ];
         };
