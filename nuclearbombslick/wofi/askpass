@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Themed sudo askpass — pops a Firefly-styled wofi dialog showing the
+# command that triggered the prompt, with the password input on top.
+
+sudo_cmd=""
+if [ -r "/proc/$PPID/cmdline" ]; then
+  raw=$(tr '\0' ' ' < /proc/$PPID/cmdline)
+  # Strip nix-store path on the sudo binary, drop -A askpass flag, collapse spaces
+  sudo_cmd=$(printf '%s' "$raw" | sed -E '
+    s#/nix/store/[^ ]+/bin/sudo#sudo#
+    s# -A # #g
+    s# -A$##
+    s#  +# #g
+    s#^ ##
+    s# $##
+  ')
+fi
+[ -z "$sudo_cmd" ] && sudo_cmd="sudo"
+
+# Trim overly long commands so the dialog stays tidy
+if [ "${#sudo_cmd}" -gt 180 ]; then
+  sudo_cmd="${sudo_cmd:0:177}..."
+fi
+
+prompt="${*:-Password:}"
+
+escape() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
+cmd_escaped=$(escape "$sudo_cmd")
+
+{
+  printf '<span foreground="#d4914a"><b>↪ running</b></span>\n'
+  printf '<span face="Mononoki Nerd Font" foreground="#f5e9d9">%s</span>\n' "$cmd_escaped"
+  printf ' \n'
+  printf '<span foreground="#8a6f5a"><i>as root, requested by Claude</i></span>\n'
+} | wofi --dmenu --password \
+         --prompt "$prompt" \
+         --style "$HOME/.config/wofi/askpass.css" \
+         --conf "$HOME/.config/wofi/askpass.conf"

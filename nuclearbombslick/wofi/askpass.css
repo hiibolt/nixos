@@ -1,0 +1,61 @@
+* {
+    font-family: "Comfortaa", "Mononoki Nerd Font", sans-serif;
+    font-size: 14px;
+}
+
+window {
+    background-color: rgba(31, 20, 11, 0.94);
+    border: 1px solid rgba(212, 145, 74, 0.45);
+    border-radius: 14px;
+    color: #f5e9d9;
+}
+
+#outer-box {
+    padding: 16px;
+    border-radius: 14px;
+}
+
+#input {
+    margin: 0 0 12px 0;
+    padding: 10px 14px;
+    background-color: rgba(60, 40, 22, 0.75);
+    border: 1px solid rgba(212, 145, 74, 0.35);
+    border-radius: 10px;
+    color: #f5e9d9;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+#input:focus {
+    border-color: rgba(212, 145, 74, 0.85);
+    background-color: rgba(60, 40, 22, 0.9);
+}
+
+#inner-box {
+    background-color: rgba(60, 40, 22, 0.4);
+    border: 1px solid rgba(212, 145, 74, 0.15);
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+#scroll {
+    background: transparent;
+}
+
+#entry {
+    padding: 4px 8px;
+    background: transparent;
+    color: #c8b8a4;
+    border-radius: 6px;
+}
+
+#entry:selected,
+#entry:hover,
+#entry:focus {
+    background: transparent;
+    color: #e8b06b;
+}
+
+#text {
+    color: inherit;
+}

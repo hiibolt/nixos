@@ -67,6 +67,12 @@
         mkdir -p /home/hiibolt/.local/share/icons
         ln -sfn /etc/hypr/firefly-icons /home/hiibolt/.local/share/icons/Firefly
         ln -sfn /etc/hypr/firefly-icons/hicolor-override /home/hiibolt/.local/share/icons/hicolor
+        dir="/home/hiibolt/.config/wofi"
+        mkdir -p "$dir"
+        ln -sf /etc/hypr/wofi/askpass.conf "$dir/askpass.conf"
+        ln -sf /etc/hypr/wofi/askpass.css "$dir/askpass.css"
+        mkdir -p /home/hiibolt/.local/bin
+        ln -sf /etc/hypr/wofi/askpass /home/hiibolt/.local/bin/wofi-askpass
         mkdir -p /home/hiibolt/Pictures
     '';
 
@@ -89,6 +95,12 @@
     environment.etc."hypr/wlogout-style.css".source = ./wlogout-style.css;
     environment.etc."hypr/gtk-settings.ini".source = ./gtk-settings.ini;
     environment.etc."hypr/firefly-icons".source = ./firefly-icons;
+    environment.etc."hypr/wofi/askpass.conf".source = ./wofi/askpass.conf;
+    environment.etc."hypr/wofi/askpass.css".source = ./wofi/askpass.css;
+    environment.etc."hypr/wofi/askpass" = {
+        source = ./wofi/askpass;
+        mode = "0755";
+    };
 
     # XDG portal for screen sharing etc.
     xdg.portal = {

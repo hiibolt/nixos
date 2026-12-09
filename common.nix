@@ -410,6 +410,14 @@
             email = me@hiibolt.com
         '';
 
+        environment.etc."cursor/settings.json".source = ./cursor-settings.json;
+
+        system.userActivationScripts.cursor-config.text = ''
+            dir="/home/hiibolt/.config/Cursor/User"
+            mkdir -p "$dir"
+            install -m 644 /etc/cursor/settings.json "$dir/settings.json"
+        '';
+
         # Kanata keyboard remapping (conditional)
         hardware.uinput.enable = hasKeyboard;
     } // lib.optionalAttrs hasKeyboard {
