@@ -1,0 +1,29 @@
+* {
+    font-family: "Mononoki Nerd Font", monospace;
+    background-image: none;
+    box-shadow: none;
+    transition: 180ms ease;
+}
+
+window {
+    background-color: rgba(21, 16, 10, 0.85);
+}
+
+button {
+    color: #f5e9d9;
+    background-color: rgba(31, 20, 11, 0.9);
+    border: 2px solid #3d2a1c;
+    border-radius: 18px;
+    margin: 14px;
+    font-size: 16px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 28%;
+}
+
+button:hover, button:focus, button:active {
+    color: #e8b06b;
+    background-color: rgba(45, 31, 20, 0.95);
+    border-color: #d4914a;
+    outline-style: none;
+}

@@ -1,68 +1,34 @@
-# `nuclearbombslick` - MacBook Air M2 13" (Mac14,2 / J413) on Asahi Linux
-#
-# Ported from `nuclearbombconsole`. Apple Silicon support (Asahi kernel,
-# m1n1 + U-Boot boot chain, peripheral firmware, speaker-safe audio) comes
-# from the `apple-silicon` flake input (nix-community/nixos-apple-silicon).
-#
-# Not available on Asahi for this Mac (yet): Touch ID, and external
-# displays over USB-C (DP Alt Mode is still WIP upstream).
-
 { config, lib, pkgs, ... }:
 {
     imports = [
-        # Hardware (generated during install - see the README)
+        # Hardware
         ./hardware-configuration.nix
 
         # Common (users, shell, kanata, system defaults)
         ../common.nix
     ];
 
-    # Pass this host's own (already nixos-unstable) package set as
-    # `unstable-pkgs`, so `common.nix` doesn't pull in a second nixpkgs.
     _module.args.unstable-pkgs = pkgs;
 
-    # ---- Apple Silicon ----
     hardware.asahi.enable = true;
 
-    # Peripheral firmware (Wi-Fi, webcam, ...) is extracted from the ESP at
-    # boot; that's the module's default and keeps up with "Rebuild vendor
-    # firmware package" runs of the Asahi installer. Don't set
-    # `hardware.asahi.peripheralFirmwareDirectory`.
-
-    # Hardware video decode through VA-API is still experimental upstream;
-    # flip this on to try it.
-    # hardware.asahi.avd.vaapi-support = true;
-
-    # Only if ` and < (or ~ and >) come out swapped on this keyboard
-    # boot.extraModprobeConfig = ''
-    #     options hid_apple iso_layout=0
-    # '';
-
-    # ---- Boot ----
-    # systemd-boot on the ESP the Asahi installer created for this OS; it
-    # also installs m1n1/boot.bin there on every rebuild. U-Boot has no EFI
-    # variables, so `canTouchEfiVariables` must stay false (the module
-    # forces it anyway).
     boot.loader.systemd-boot.enable = true;
     boot.loader.efi.canTouchEfiVariables = false;
-
-    # That ESP is small (~500 MB) and systemd-boot keeps a kernel + initrd
-    # per distinct generation on it
     boot.loader.systemd-boot.configurationLimit = 5;
 
-    # Experimental kernel stack: keep a longer rollback window than the
-    # 5 days `common.nix` uses on the x86 machines
     nix.gc.options = lib.mkForce "--delete-older-than 21d";
 
-    # No swap partition on this layout; compressed RAM swap instead
     zramSwap.enable = true;
 
-    # ---- Desktop: Hyprland ----
+    # Hyprland
     hardware.graphics.enable = true;
     programs.hyprland.enable = true;
     services.displayManager.sddm = {
         enable = true;
         wayland.enable = true;
+        theme = "catppuccin-mocha";
+        package = pkgs.kdePackages.sddm;
+        extraPackages = with pkgs.kdePackages; [ qtsvg qtmultimedia qtvirtualkeyboard ];
     };
 
     # GNOME Keyring (persists NetworkManager credentials across reboots)
@@ -75,6 +41,7 @@
         dir="/home/hiibolt/.config/hypr"
         mkdir -p "$dir"
         ln -sf /etc/hypr/hyprland.conf "$dir/hyprland.conf"
+        ln -sf /etc/hypr/hyprland.lua  "$dir/hyprland.lua"
         ln -sf /etc/hypr/hyprpaper.conf "$dir/hyprpaper.conf"
         dir="/home/hiibolt/.config/waybar"
         mkdir -p "$dir"
@@ -83,19 +50,45 @@
         dir="/home/hiibolt/.config/mako"
         mkdir -p "$dir"
         ln -sf /etc/hypr/mako-config "$dir/config"
+        dir="/home/hiibolt/.config/kitty"
+        mkdir -p "$dir"
+        ln -sf /etc/hypr/kitty.conf "$dir/kitty.conf"
+        dir="/home/hiibolt/.config/hypr"
+        ln -sf /etc/hypr/hyprlock.conf "$dir/hyprlock.conf"
+        dir="/home/hiibolt/.config/wlogout"
+        mkdir -p "$dir"
+        ln -sf /etc/hypr/wlogout-layout "$dir/layout"
+        ln -sf /etc/hypr/wlogout-style.css "$dir/style.css"
+        for v in 3.0 4.0; do
+            dir="/home/hiibolt/.config/gtk-$v"
+            mkdir -p "$dir"
+            ln -sf /etc/hypr/gtk-settings.ini "$dir/settings.ini"
+        done
+        mkdir -p /home/hiibolt/.local/share/icons
+        ln -sfn /etc/hypr/firefly-icons /home/hiibolt/.local/share/icons/Firefly
+        ln -sfn /etc/hypr/firefly-icons/hicolor-override /home/hiibolt/.local/share/icons/hicolor
+        mkdir -p /home/hiibolt/Pictures
     '';
 
     # Config files managed via /etc
     environment.etc."hypr/hyprland.conf".source = ./hyprland.conf;
-    environment.etc."hypr/wallpaper.jpg".source = ./wallpaper.jpg;
+    environment.etc."hypr/hyprland.lua".source  = ./hyprland.lua;
+    environment.etc."hypr/wallpaper.jpg".source = ./backgrounds/macOS-Big-Sur-Dynamic_7.jpg;
     environment.etc."hypr/hyprpaper.conf".text = ''
+        ipc = on
         preload = /etc/hypr/wallpaper.jpg
-        wallpaper = ,/etc/hypr/wallpaper.jpg
+        wallpaper = eDP-1,/etc/hypr/wallpaper.jpg
         splash = false
     '';
     environment.etc."hypr/waybar-config.json".source = ./waybar-config.json;
     environment.etc."hypr/waybar-style.css".source = ./waybar-style.css;
     environment.etc."hypr/mako-config".source = ./mako-config;
+    environment.etc."hypr/kitty.conf".source = ./kitty.conf;
+    environment.etc."hypr/hyprlock.conf".source = ./hyprlock.conf;
+    environment.etc."hypr/wlogout-layout".source = ./wlogout-layout;
+    environment.etc."hypr/wlogout-style.css".source = ./wlogout-style.css;
+    environment.etc."hypr/gtk-settings.ini".source = ./gtk-settings.ini;
+    environment.etc."hypr/firefly-icons".source = ./firefly-icons;
 
     # XDG portal for screen sharing etc.
     xdg.portal = {
@@ -109,12 +102,10 @@
         chmod -R g+w /etc/nixos
     '';
 
-    # ---- System ----
+    # Networking
     networking = {
         hostName = "nuclearbombslick";
         networkmanager.enable = true;
-        # Recommended by nixos-apple-silicon: wpa_supplicant lacks WPA3 on
-        # the Broadcom Wi-Fi chips in these Macs
         networkmanager.wifi.backend = "iwd";
     };
 
@@ -129,14 +120,10 @@
     # Enable Bluetooth
     hardware.bluetooth.enable = true;
 
-    # Docker. The Asahi kernel uses 16K pages: images whose binaries assume
-    # 4K pages (some jemalloc builds) can crash on it.
+    # Enable Docker
     virtualisation.docker.enable = true;
 
-    # Sound: the Apple Silicon module sets up PipeWire, WirePlumber, the
-    # asahi-audio DSP and speakersafetyd (speaker protection). Don't replace
-    # its PipeWire config; this just restates the parts we rely on.
-    # (No `alsa.support32Bit` - that's x86_64-only.)
+    # Enable sound with pipewire.
     services.pulseaudio.enable = false;
     security.rtkit.enable = true;
     services.pipewire = {
@@ -148,18 +135,41 @@
     # Enable `nix-ld`
     programs.nix-ld.enable = true;
 
+    programs.chromium = {
+        enable = true;
+        extraOpts = {
+            DefaultSearchProviderEnabled = true;
+            DefaultSearchProviderName = "Kagi";
+            DefaultSearchProviderKeyword = "kagi";
+            DefaultSearchProviderSearchURL = "https://kagi.com/search?q={searchTerms}";
+            DefaultSearchProviderSuggestURL = "https://kagi.com/api/autosuggest?q={searchTerms}";
+            DefaultSearchProviderIconURL = "https://kagi.com/favicon.ico";
+        };
+    };
+
     # System Packages
     environment.systemPackages = with pkgs; [
         # Basic Development
         vim
         wget
 
-        # Web Browsing (google-chrome is x86_64-only on Linux)
-        librewolf
-        chromium
+        # Web Browsing
+        google-chrome
 
         # Cursor
         bibata-cursors
+
+        adw-gtk3
+        papirus-icon-theme
+
+        (catppuccin-sddm.override {
+            flavor = "mocha";
+            accent = "peach";
+            font = "Mononoki Nerd Font";
+            fontSize = "15";
+            background = ./backgrounds/macOS-Big-Sur-Dynamic_7.jpg;
+            loginBackground = true;
+        })
 
         # Hyprland ecosystem
         wofi
@@ -167,6 +177,7 @@
         mako
         hyprpaper
         hyprlock
+        wlogout
         grim
         slurp
         wl-clipboard
@@ -177,7 +188,10 @@
         pavucontrol
     ];
 
-    # Set to the NixOS release you install with, then never change it
-    # (nixos-generate-config prints the right value)
-    system.stateVersion = "26.05";
+    fonts.packages = with pkgs; [
+        quicksand
+        nunito
+    ];
+
+    system.stateVersion = "26.11";
 }

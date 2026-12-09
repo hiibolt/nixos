@@ -1,9 +1,19 @@
 default-timeout=5000
-border-size=2
-border-radius=8
-border-color=#89b4fa
-background-color=#1e1e2eee
-text-color=#cdd6f4
-font=Mononoki Nerd Font 11
-padding=12
+border-size=1
+border-radius=12
+border-color=#d4914a
+background-color=#1f140bf2
+text-color=#f5e9d9
+progress-color=#e8b06b
+font=Mononoki Nerd Font 13
+padding=14
+margin=12
 max-visible=3
+
+[urgency=low]
+border-color=#3d2a1c
+text-color=#c8b8a4
+
+[urgency=high]
+border-color=#d49a9a
+default-timeout=0

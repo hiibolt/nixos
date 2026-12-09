@@ -1,59 +1,65 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 34,
-  "spacing": 4,
+  "height": 36,
+  "margin-top": 6,
+  "margin-left": 0,
+  "margin-right": 0,
+  "spacing": 2,
   "modules-left": ["hyprland/workspaces"],
   "modules-center": ["clock"],
-  "modules-right": ["cpu", "memory", "pulseaudio", "network", "battery", "tray"],
+  "modules-right": ["pulseaudio", "battery", "tray"],
 
   "hyprland/workspaces": {
     "format": "{icon}",
     "format-icons": {
-      "active": "\u25cf",
-      "default": "\u25cb"
+      "active": "\u273f",
+      "default": "\u00b7"
     },
+    "tooltip-format": "Workspace {id}",
     "on-click": "activate"
   },
 
   "clock": {
-    "format": "{:%a %b %d  %I:%M %p}",
+    "format": "{:%I:%M %p   %a %b %d}",
     "tooltip-format": "<tt>{calendar}</tt>"
   },
 
   "battery": {
     "states": {
       "warning": 30,
-      "critical": 15
+      "critical": 10
     },
-    "format": "BAT {capacity}%",
-    "format-charging": "CHG {capacity}%"
-  },
-
-  "network": {
-    "format-wifi": "NET {signalStrength}%",
-    "format-disconnected": "NET OFF",
-    "tooltip-format-wifi": "{essid} ({signalStrength}%)",
-    "on-click": "nm-connection-editor"
-  },
-
-  "cpu": {
-    "format": "CPU {usage}%",
-    "interval": 5
-  },
-
-  "memory": {
-    "format": "RAM {percentage}%",
-    "interval": 5
+    "format": "{icon}",
+    "format-charging": "\udb80\udc84",
+    "format-icons": [
+      "\udb80\udc8e",
+      "\udb80\udc7a",
+      "\udb80\udc7b",
+      "\udb80\udc7c",
+      "\udb80\udc7d",
+      "\udb80\udc7e",
+      "\udb80\udc7f",
+      "\udb80\udc80",
+      "\udb80\udc81",
+      "\udb80\udc82",
+      "\udb80\udc79"
+    ],
+    "tooltip-format": "{capacity}% ({timeTo})"
   },
 
   "pulseaudio": {
-    "format": "VOL {volume}%",
-    "format-muted": "MUT",
+    "format": "{icon} {volume}%",
+    "format-muted": "\uf026",
+    "format-icons": {
+      "default": ["\uf026", "\uf027", "\uf028"]
+    },
+    "tooltip-format": "{desc} — {volume}%",
     "on-click": "pavucontrol"
   },
 
   "tray": {
-    "spacing": 8
+    "icon-size": 18,
+    "spacing": 10
   }
 }

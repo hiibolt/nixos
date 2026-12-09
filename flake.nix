@@ -122,6 +122,10 @@
 				enable_vscode = true;
 				keyboard = {
 					autodetect = true;
+					# MacBook keyboard: physical order right of space is
+					# Cmd (rmet) then Opt (ralt), inverted from PC. Flip the
+					# semimak remap so right-Cmd acts as Shift.
+					swapRight = true;
 				};
 			};
 			modules = [

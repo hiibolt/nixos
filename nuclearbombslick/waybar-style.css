@@ -1,33 +1,100 @@
 * {
-    font-family: "Mononoki Nerd Font", monospace;
-    font-size: 13px;
+    font-family: "Comfortaa", "Mononoki Nerd Font", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    min-height: 0;
 }
 
 window#waybar {
-    background-color: rgba(30, 30, 46, 0.85);
-    color: #cdd6f4;
-    border-bottom: 2px solid rgba(137, 180, 250, 0.3);
+    background-color: rgba(31, 20, 11, 0.85);
+    color: #f5e9d9;
+    border-radius: 0;
+    border: none;
+    border-bottom: 1px solid rgba(212, 145, 74, 0.30);
+}
+
+#workspaces {
+    padding: 0 8px;
+    background: transparent;
 }
 
 #workspaces button {
-    padding: 0 6px;
-    color: #6c7086;
+    padding: 0 9px;
+    margin: 3px 3px;
+    color: #8a6f5a;
+    background: transparent;
     border: none;
-    border-radius: 0;
+    border-radius: 10px;
+    transition: all 180ms ease;
+}
+
+#workspaces button:hover {
+    color: #e8b06b;
+    background: rgba(212, 145, 74, 0.10);
 }
 
 #workspaces button.active {
-    color: #89b4fa;
+    color: #d4914a;
+    background: rgba(212, 145, 74, 0.14);
 }
 
-#clock, #cpu, #memory, #battery, #network, #pulseaudio, #tray {
-    padding: 0 6px;
+#clock {
+    padding: 0 20px;
+    color: #f5e9d9;
+    font-weight: 700;
+    letter-spacing: 0.6px;
 }
 
-#battery.warning {
-    color: #f9e2af;
+#pulseaudio,
+#battery,
+#tray {
+    padding: 0 8px;
+    color: #c8b8a4;
 }
 
+#battery {
+    font-size: 19px;
+    padding: 0 10px;
+}
+
+#battery.warning  { color: #e8b06b; }
 #battery.critical {
-    color: #f38ba8;
+    color: #e06b6b;
+    animation: battery-critical 2.4s ease-in-out infinite;
+    text-shadow: 0 0 6px rgba(224, 107, 107, 0.0);
+}
+#battery.charging { color: #a8c8e8; }
+#pulseaudio.muted { color: #8a6f5a; }
+
+@keyframes battery-critical {
+    0%   { color: #c86060; text-shadow: 0 0 2px rgba(224, 107, 107, 0.0); }
+    50%  { color: #ff9a9a; text-shadow: 0 0 10px rgba(255, 138, 138, 0.55); }
+    100% { color: #c86060; text-shadow: 0 0 2px rgba(224, 107, 107, 0.0); }
+}
+
+#tray {
+    padding: 2px 14px 2px 8px;
+    border-radius: 10px;
+    background: rgba(212, 145, 74, 0.08);
+    margin: 4px 2px 4px 4px;
+}
+
+#tray > .passive        { -gtk-icon-effect: dim; opacity: 0.85; }
+#tray > .active         { -gtk-icon-effect: highlight; }
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+    color: #e8b06b;
+}
+
+tooltip {
+    background: rgba(31, 20, 11, 0.95);
+    border: 1px solid rgba(212, 145, 74, 0.45);
+    border-radius: 10px;
+}
+
+tooltip label {
+    color: #f5e9d9;
+    padding: 4px 8px;
+    font-family: "Comfortaa", "Mononoki Nerd Font", sans-serif;
+    font-size: 13px;
 }

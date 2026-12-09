@@ -23,6 +23,16 @@
         # known until first boot).
         keyboardDevice = keyboard.device or "";
         hasKeyboard = keyboardDevice != "" || (keyboard.autodetect or false);
+        # On Apple keyboards the physical order right of space is Cmd then
+        # Opt, so KEY_RIGHTMETA is in the ralt-position on a PC and vice
+        # versa. Hosts with `keyboard.swapRight = true` get a semimak bottom
+        # row that maps rmet->rshift (and ralt->rmet), preserving "the key
+        # right of space acts as Shift" on Mac hardware.
+        swapRight = keyboard.swapRight or false;
+        semimakBottomRow =
+            if swapRight
+            then "lctl lmet lalt           spc            rmet rshift rctl"
+            else "lctl lmet lalt           spc            rshift rmet rctl";
         kanataConfig = ''
             (defcfg
             ${lib.optionalString (keyboardDevice != "") "linux-dev /dev/input/${keyboardDevice}"}
@@ -41,7 +51,7 @@
             tab  f    l    h    v    z    XX    q    w    u    o    y    @scd    ;
             caps  s    r    n    t    k    XX    c    d    e    a    i    ret
             x      '    b    m    j    XX   XX    p    g    ,    .    rsft
-            lctl lmet lalt           spc            rshift rmet rctl
+            ${semimakBottomRow}
             )
             (defalias
             scd  (layer-toggle secondlayer)
@@ -198,8 +208,8 @@
 
             # Dev Environment
             claude-code-nix.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
-            unstable-pkgs.vscode
-            unstable-pkgs.zed-editor
+            (unstable-pkgs.code-cursor.override { commandLineArgs = "--password-store=gnome-libsecret"; })
+            unstable-pkgs.cursor-cli
             dconf
             rustup
             gcc
@@ -221,7 +231,7 @@
                 jdks = with pkgs; [
                 temurin-bin-21
                 temurin-bin-17
-                zulu8
+                (zulu8.override { gtkSupport = false; })
                 ];
             })
             ] ++ lib.optionals isx86 [
@@ -236,7 +246,6 @@
             ] ++ lib.optionals enable_vscode [
             # Web & Office
             librewolf
-            libreoffice
             (pkgs.wrapOBS {
                 plugins = with pkgs.obs-studio-plugins; [
                 obs-backgroundremoval
@@ -264,10 +273,9 @@
             autosuggestions.enable = true;
             syntaxHighlighting.enable = true;
             shellAliases = {
-            # Claude Code / Zed
+            # Claude Code
             cc = "claude";
-            z = "zeditor . && exit";
-            c = "code . && exit";
+            code = "cursor";
 
             # `uv`
             ur = "uv run mypy src && uv run src/main.py";
@@ -333,9 +341,6 @@
             bindkey '^[[1;5D' backward-word   # Ctrl+Left
             bindkey '^[[1;5C' forward-word    # Ctrl+Right
 
-            # Greeting
-            echo "\e[3;38;2;137;180;250mAre you saving time?\e[0m"
-
             # Boilerplate function
             boilerplate() {
                 if [[ "$1" == "-L" || "$1" == "--list" ]]; then
@@ -353,10 +358,6 @@
                 fi
             }
 
-            # VSCode shell integration
-            if [[ "$TERM_PROGRAM" == "vscode" ]]; then
-                . "$(code --locate-shell-integration-path zsh)"
-            fi
             '';
         };
 
@@ -368,10 +369,31 @@
             set -g mouse on
             setw -g xterm-keys on
             set -g destroy-unattached on
-            set -g status-style 'bg=#313244 fg=#89b4fa'
-            set -g window-status-current-style 'bg=#45475a fg=#89b4fa bold'
-            set -g window-status-style 'bg=#313244 fg=#6c7086'
             set -g set-clipboard on
+
+            set -g status-position bottom
+            set -g status-style 'bg=#1f140b fg=#f5e9d9'
+            set -g status-left ' ✿ #S  '
+            set -g status-left-length 24
+            set -g status-left-style 'fg=#d4914a bold'
+            set -g status-right '%I:%M %p   %a %b %-d '
+            set -g status-right-length 40
+            set -g status-right-style 'fg=#c8b8a4'
+            set -g window-status-format ' #I·#W '
+            set -g window-status-style 'fg=#8a6f5a'
+            set -g window-status-current-format ' #I·#W '
+            set -g window-status-current-style 'fg=#e8b06b bold'
+            set -g pane-border-style 'fg=#3d2a1c'
+            set -g pane-active-border-style 'fg=#d4914a'
+            set -g message-style 'bg=#3d2a1c fg=#e8b06b'
+            set -g message-command-style 'bg=#3d2a1c fg=#e8b06b'
+            set -g mode-style 'bg=#d4914a fg=#1f140b'
+            set -g copy-mode-match-style 'bg=#d4914a fg=#1f140b'
+            set -g copy-mode-current-match-style 'bg=#e8b06b fg=#1f140b'
+            set -g clock-mode-colour '#d4914a'
+            set -g display-panes-colour '#8a6f5a'
+            set -g display-panes-active-colour '#d4914a'
+
             bind -T copy-mode MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel 'wl-copy'
             bind J run-shell "for i in $(tmux list-windows -F '#{window_index}' | grep -v $(tmux display -p '#{window_index}')); do tmux join-pane -s :\$i -h; done; tmux select-layout tiled"
             '';
