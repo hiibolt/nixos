@@ -28,7 +28,7 @@ hl.config({
     input = {
         kb_layout = "us",
         follow_mouse = 1,
-        sensitivity = 0,
+        sensitivity = 0.3,
         accel_profile = "adaptive",
         touchpad = {
             natural_scroll = true,
@@ -37,14 +37,9 @@ hl.config({
             drag_lock = false,
             tap_and_drag = true,
             disable_while_typing = false,
-            scroll_factor = 0.03,
+            scroll_factor = 0.06,
         },
     },
-})
-
-hl.device({
-    name = "apple-mtp-multi-touch",
-    accel_profile = "custom 1.0 0.03 0.1 0.25 0.5 0.85 1.1 1.4 1.7",
 })
 
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
