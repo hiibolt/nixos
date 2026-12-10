@@ -226,5 +226,26 @@
         nunito
     ];
 
+    systemd.services.claude-code-autoupdate = {
+        description = "Update claude-code-nix flake input and rebuild";
+        path = with pkgs; [ nix nixos-rebuild git ];
+        script = ''
+            cd /etc/nixos
+            nix flake update claude-code-nix
+            nixos-rebuild switch --flake /etc/nixos#nuclearbombslick
+        '';
+        serviceConfig.Type = "oneshot";
+    };
+
+    systemd.timers.claude-code-autoupdate = {
+        description = "Daily claude-code auto-update";
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+            OnCalendar = "daily";
+            Persistent = true;
+            RandomizedDelaySec = "1h";
+        };
+    };
+
     system.stateVersion = "26.11";
 }
