@@ -10,7 +10,7 @@ hl.monitor({ output = "",      mode = "preferred", position = "auto", scale = 1 
 hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
     hl.exec_cmd("mako")
-    hl.exec_cmd("hyprpaper")
+    hl.exec_cmd("swaybg -o eDP-1 -i /etc/hypr/wallpaper.jpg -m fill")
     hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
     hl.exec_cmd("nm-applet --indicator")
 end)
@@ -137,9 +137,10 @@ hl.bind(mod .. " + up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mod .. " + down",  hl.dsp.focus({ direction = "down" }))
 
 -- Workspaces + move to workspace
+local shifted_num = { "exclam", "at", "numbersign", "dollar", "percent", "asciicircum", "ampersand", "asterisk", "parenleft" }
 for i = 1, 9 do
-    hl.bind(mod .. " + " .. i,         hl.dsp.focus({ workspace = i }))
-    hl.bind(mod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
+    hl.bind(mod .. " + " .. i,                      hl.dsp.focus({ workspace = i }))
+    hl.bind(mod .. " + SHIFT + " .. shifted_num[i], hl.dsp.window.move({ workspace = i }))
 end
 
 -- Mouse

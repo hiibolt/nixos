@@ -6,6 +6,8 @@
 
         # Common (users, shell, kanata, system defaults)
         ../common.nix
+
+        ./downloads-reaper.nix
     ];
 
     _module.args.unstable-pkgs = pkgs;
@@ -26,7 +28,7 @@
     services.displayManager.sddm = {
         enable = true;
         wayland.enable = true;
-        theme = "catppuccin-mocha";
+        theme = "cozy-cafe";
         package = pkgs.kdePackages.sddm;
         extraPackages = with pkgs.kdePackages; [ qtsvg qtmultimedia qtvirtualkeyboard ];
     };
@@ -42,7 +44,6 @@
         mkdir -p "$dir"
         ln -sf /etc/hypr/hyprland.conf "$dir/hyprland.conf"
         ln -sf /etc/hypr/hyprland.lua  "$dir/hyprland.lua"
-        ln -sf /etc/hypr/hyprpaper.conf "$dir/hyprpaper.conf"
         dir="/home/hiibolt/.config/waybar"
         mkdir -p "$dir"
         ln -sf /etc/hypr/waybar-config.json "$dir/config"
@@ -80,12 +81,6 @@
     environment.etc."hypr/hyprland.conf".source = ./hyprland.conf;
     environment.etc."hypr/hyprland.lua".source  = ./hyprland.lua;
     environment.etc."hypr/wallpaper.jpg".source = ./backgrounds/macOS-Big-Sur-Dynamic_7.jpg;
-    environment.etc."hypr/hyprpaper.conf".text = ''
-        ipc = on
-        preload = /etc/hypr/wallpaper.jpg
-        wallpaper = eDP-1,/etc/hypr/wallpaper.jpg
-        splash = false
-    '';
     environment.etc."hypr/waybar-config.json".source = ./waybar-config.json;
     environment.etc."hypr/waybar-style.css".source = ./waybar-style.css;
     environment.etc."hypr/mako-config".source = ./mako-config;
@@ -161,6 +156,8 @@
 
     # System Packages
     environment.systemPackages = with pkgs; [
+        swaybg
+
         # Basic Development
         vim
         wget
@@ -174,14 +171,38 @@
         adw-gtk3
         papirus-icon-theme
 
-        (catppuccin-sddm.override {
-            flavor = "mocha";
-            accent = "peach";
-            font = "Mononoki Nerd Font";
-            fontSize = "15";
-            background = ./backgrounds/macOS-Big-Sur-Dynamic_7.jpg;
-            loginBackground = true;
-        })
+        (pkgs.runCommand "cozy-cafe-sddm" {
+            baseTheme = catppuccin-sddm.override {
+                flavor = "mocha";
+                accent = "peach";
+                font = "Mononoki Nerd Font";
+                fontSize = "15";
+                background = ./backgrounds/macOS-Big-Sur-Dynamic_7.jpg;
+                loginBackground = true;
+            };
+        } ''
+            mkdir -p $out/share/sddm/themes
+            cp -r $baseTheme/share/sddm/themes/catppuccin-mocha-peach $out/share/sddm/themes/cozy-cafe
+            chmod -R u+w $out/share/sddm/themes/cozy-cafe
+            find $out/share/sddm/themes/cozy-cafe -type f \( -name "*.qml" -o -name "*.conf" -o -name "*.desktop" -o -name "*.svg" \) -print0 \
+                | while IFS= read -r -d "" f; do
+                    sed -i \
+                        -e 's/#11111[Bb]/#0f0a05/g' \
+                        -e 's/#181825/#1a1109/g' \
+                        -e 's/#1[Ee]1[Ee]2[Ee]/#1f140b/g' \
+                        -e 's/#313244/#2d1f14/g' \
+                        -e 's/#45475[Aa]/#3d2a1c/g' \
+                        -e 's/#585[Bb]70/#4d3a2c/g' \
+                        -e 's/#6[Cc]7086/#6a5a4a/g' \
+                        -e 's/#[Aa]6[Aa][Dd][Cc]8/#c8b8a4/g' \
+                        -e 's/#[Cc][Dd][Dd]6[Ff]4/#f5e9d9/g' \
+                        -e 's/#[Ff]38[Bb][Aa]8/#d47a7a/g' \
+                        -e 's/#[Ff]5[Ee]0[Dd][Cc]/#f5e0cc/g' \
+                        -e 's/#[Ff][Aa][Bb]387/#d4914a/g' \
+                        "$f"
+                done
+            sed -i 's/Name=.*/Name=Cozy Café/' $out/share/sddm/themes/cozy-cafe/metadata.desktop
+        '')
 
         # Hyprland ecosystem
         wofi
