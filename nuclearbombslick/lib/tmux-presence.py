@@ -145,7 +145,10 @@ def build_activity():
     details = f"{wname} · {cmd} in {short_path(cwd)}"
     if wname == cmd:
         details = f"{cmd} in {short_path(cwd)}"
-    state = f"Window {widx} of {nwin}"
+    indices = (tmux("list-windows", "-t", sid, "-F", "#{window_index}")
+               or "").splitlines()
+    pos = indices.index(widx) + 1 if widx in indices else int(widx) + 1
+    state = f"Window {pos} of {nwin}"
     if int(wpanes) > 1:
         state += f" · {plural(int(wpanes), 'pane')}"
         if zoomed == "1":
