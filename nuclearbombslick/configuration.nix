@@ -7,7 +7,7 @@
         # Common (users, shell, kanata, system defaults)
         ../common.nix
 
-        ./downloads-reaper.nix
+        ./lib/downloads-reaper.nix
         ./lib/tmux-presence.nix
     ];
 
