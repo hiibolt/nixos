@@ -8,7 +8,6 @@
         ../common.nix
 
         ./lib/downloads-reaper.nix
-        ./lib/tmux-presence.nix
     ];
 
     _module.args.unstable-pkgs = pkgs;
