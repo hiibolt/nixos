@@ -256,14 +256,20 @@
 
             # Note-taking
             anki
-
-            # Vesktop
-            unstable-pkgs.vesktop
             ] ++ lib.optionals (enable_vscode && isx86) [
             # x86_64-only (no aarch64-linux builds upstream)
             zoom-us
-            unstable-pkgs.discord
-            spotify
+            ] ++ lib.optionals (enable_vscode && !isx86) [
+            # `zoom-us` has no aarch64-linux build; wrap the Zoom web client
+            # (requires a Chromium-based browser providing `google-chrome-stable`)
+            (pkgs.makeDesktopItem {
+                name = "zoom-web";
+                desktopName = "Zoom";
+                comment = "Zoom web client";
+                exec = "google-chrome-stable --app=https://app.zoom.us/wc %U";
+                icon = "Zoom";
+                categories = [ "Network" "VideoConference" ];
+            })
             ];
         };
 
